@@ -1,0 +1,16 @@
+# Local video production assets, audio, screenshots, and renders
+video_project/
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Media / temporary outputs
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.tmp
+.DS_Store
+Thumbs.db
