@@ -1,49 +1,92 @@
-# Krea-2 Colab 一键云端部署指南（Gemini 付费会员专享极简版）
+# Krea-2 零基础云端画画指南（图文保姆版）
 
-> **零本地显卡要求、零复杂第三方插件**——只要你有 **Google AI Pro / Ultra** 付费会员，就能直接用自带的 Colab 云端 GPU 算力，几步跑通 **Krea-2 Turbo** 8 步极速出图。
+> **一句话看懂这个项目是干嘛的**：  
+> 如果你开通了 **Gemini 付费会员**（很多人也叫“哈基米会员”），其实 Google 每个月都会白送你一台**带高性能显卡的云端电脑**（叫 **Google Colab**）。  
+> 你**不需要买几千块钱的电脑显卡**，也不用折腾任何本地安装，只要在浏览器里按图片点几下、复制 4 段代码，10 分钟就能在云端跑通 **Krea-2** 8 步极速出图！
 
----
+### 用这套流程画出来的实际效果（全部由 Krea-2 生成）
 
-## 一、前置说明：会员权益与算力点消耗
-
-Google 已将 Colab 算力整合进 Google AI 付费会员权益中：
-
-| 订阅方案 | 每月 Colab 算力点 | 可用 GPU 与核心特点 |
-| :--- | :--- | :--- |
-| **Google AI Pro**（$19.99/月） | **200 点 / 月** | 可连接 **T4 (15GB)** / **L4 (24GB)** 等云端 GPU，90 天滚动有效 |
-| **Google AI Ultra** | **2,000 点 / 月** | 可连接 **A100 / H100** 高阶 GPU，并支持 24 小时后台防断线 |
-
-### 算力消耗与生图数量预估（以 Pro 用户 200 点为例）
-
-- **显卡每小时大致消耗**：
-  - **NVIDIA T4（15GB）**：约 `1.4 ~ 1.7 点/小时` → **200 点约可用 115 ~ 140 小时**
-  - **NVIDIA L4（24GB）**：约 `2.1 ~ 3.0 点/小时` → **200 点约可用 66 ~ 95 小时**（显存更大、速度更快，有 L4 推荐优先选）
-- **首次完整部署消耗**：
-  - 安装 ComfyUI + 下载官方三件套（约 `17.3 GB`）+ 启动，在 T4 上约花 `8 ~ 12 分钟`，**约消耗 `0.25 ~ 0.35` 点**。
-- **后续生图预估（纯原生 8 步直出）**：
-  - 默认 `1280×720` / `1024×1024` 8 步出图，200 点一个月约可生成 **2,000 ~ 3,000+ 张图**。
-- **⚠️ 省点提醒**：画完不玩时，务必点 Colab 右上角 `▼` → **「断开连接并删除运行时」**，避免空载挂机继续扣点。
+| 成图示例 1 | 成图示例 2 | 成图示例 3 |
+| :---: | :---: | :---: |
+| ![示例1](assets/showcase/showcase_01.jpg) | ![示例2](assets/showcase/showcase_02.jpg) | ![示例3](assets/showcase/showcase_03.jpg) |
 
 ---
 
-## 二、完整文字操作流程（从登录到出图）
+## 一、动手前先搞懂 3 件小事（完全大白话版）
 
-### 第 1 步：登录 Colab → 新建笔记本 → 选显卡（前置准备）
-1. 打开 [Google Colab](https://colab.research.google.com/)。
-2. 如果尚未登录，点击网页右上角 **`Sign in / 登录`** 按钮，登录你开通了 **Google AI Pro / Ultra** 的 Google 账号。
-3. 登录后回到主界面，点击左上方蓝色的 **`+ 新建笔记本`**（`+ New notebook`），创建一个空白笔记本。
-4. 配置云端显卡：点击顶部菜单 **`代码执行程序（Runtime）` → `更改运行时类型（Change runtime type）`**。
-5. 在「硬件加速器」里选 **`T4 GPU`**（列表有 **`L4 GPU`** 可优先选 L4）→ 点击 **`保存（Save）`**，等待右上角连上显卡出现 **`RAM / 磁盘`** 状态条。
+### 1. 我需要准备什么？
+- **一个开通了 Gemini 付费会员的 Google 账号**（`Google AI Pro` 或 `Google AI Ultra`）。
+- **能正常打开 Google 网页和 GitHub 的网络**（手机、电脑浏览器都行，推荐电脑 Chrome 或 Edge）。
+
+### 2. 这相当于花多少钱？会员点数够用吗？
+把会员自带的 **Colab 算力点** 想象成「网吧计时点卡」就行：
+- **Google AI Pro 会员**：每个月送 **200 点**。
+- **Google AI Ultra 会员**：每个月送 **2,000 点**。
+- **玩多久扣多少点？**
+  - 用最基础的 **T4 显卡**：玩 1 个小时大约扣 **`1.5` 点** → 200 点够你玩 **115 ~ 140 小时**！
+  - 用更快的 **L4 显卡**：玩 1 个小时大约扣 **`2.5` 点** → 画图更快，看到列表里有也可以优先选。
+- **第一次装环境贵吗？**
+  - 第一次照本教程安装、下载模型大概花 10 分钟，**只扣大约 `0.3` 点**；后面按 8 步极速出图算，**200 点一个月画两三千张完全够用！**
+
+### 3. 看懂代码运行的 3 种图标（小白必看！）
+等会儿你贴入代码后，每段代码左上角都会有一个「播放键 `▶`」，点它之后只有 3 种状态：
+- 🔄 **图标一直在转圈**：云端电脑正在干活（尤其第 3 段下模型要等几分钟），**千万别关网页，耐心等！**
+- ✅ **变成绿色小对勾**：这一段彻底跑完了！**看到绿勾再点下一段**。
+- ❌ **变成红色感叹号**：说明某一步没对齐（比如忘选显卡、跳步了），拉到网页最底部看报错，或直接去最下面的[「报错排查表」](#-五遇到红字报错怎么办小白自查表)找答案。
 
 ---
 
-### 第 2 步：依次复制运行代码 1 ~ 4（挨个运行）
+## 二、手把手图文教程（小学生也能照着点通）
 
-在新建的 Colab 笔记本里点击 **`+ 代码`** 多建几个代码格，按 **1 → 2 → 3 → 4** 的顺序复制粘贴下方代码，**上一格跑出绿色对勾后再点下一格左上角的 `▶` 运行**（*你也可以按这个 4 步结构自行改写下载源，去部署自己的 ComfyUI 插件、底模或 LoRA；不想折腾的话直接复制下面的代码用就行*）：
+> 💡 **懒人小贴士**：下面所有截图里，我都帮你把**英文界面**和**中文界面**的按钮名字都写出来了，不管你浏览器显示中文还是英文都能一秒找到！
 
-#### 代码 1：检查 GPU 并挂载 Google Drive（保存工作流与成图）
-> 弹出「允许此笔记本访问您的 Google 云端硬盘文件吗？」时，点击 **`连接到 Google 云端硬盘`** 并选账号允许授权。
+### 第 1 步：打开 Google Colab 并登录付费账号
+1. 点这个网址打开云端电脑首页：**[https://colab.research.google.com/](https://colab.research.google.com/)**
+2. 如果你还没登录，点右上角白色的 **`Sign in`（登录）** 按钮，登录你充了 **Gemini 付费会员**的那个 Google 账号。
+   *(如果你本来就登着别的免费 Google 账号，点右上角头像切换成付费那个号。)*
 
+![第1步：点击右上角登录](assets/guide/step1_login.jpg)
+
+---
+
+### 第 2 步：点击「新建笔记本」
+登录进来后，点左上方那个浅蓝色的 **`+ New notebook`（+ 新建笔记本）** 按钮。  
+*(可以把「笔记本」理解成一块空白工作台，等会儿我们把 4 段代码贴进去跑。)*
+
+![第2步：点击新建笔记本](assets/guide/step2_new_notebook.jpg)
+
+*(极客快捷入口：如果你懒得手动建格子复制代码，也可以点这里直接打开现成 4 格版笔记本 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zhenyuhan671-lab/krea2-colab-quickstart/blob/main/notebooks/Krea2_Colab_Quickstart.ipynb)，然后直接从第 3 步选显卡开始！)*
+
+---
+
+### 第 3 步：先选显卡（前置准备，忘选后面会报错！）
+刚新建的笔记本默认只有 CPU（没有显卡跑不动画画模型），所以一定要先点上面菜单栏配好显卡：
+1. 点顶部菜单 **`Runtime`（代码执行程序）** → 点下拉菜单里的 **`Change runtime type`（更改运行时类型）**；
+
+![第3步：打开更改运行时类型菜单](assets/guide/step3_runtime_menu.jpg)
+
+2. 在弹出来的窗口里，找到 **Hardware accelerator（硬件加速器）**，选中 **`T4 GPU`**（如果列表里能点 **`L4 GPU`** 也可以优先选 L4），然后点右下角蓝色 **`Save`（保存）**。
+
+![第4步：选择T4显卡并保存](assets/guide/step4_select_gpu.jpg)
+
+> 等一两秒，看到右上角从 `Connecting` 变成**绿色小对勾 + `RAM / Disk`（内存 / 磁盘）**，就说明你的云端显卡电脑已经开机连好啦！
+
+---
+
+### 第 4 步：添加 4 个代码格，按 `1 → 2 → 3 → 4` 挨个复制运行
+
+回到笔记本页面：
+- 点击左上角 **`+ Code`（+ 加代码）** 按钮，多点几下建出 **4 个代码框**；
+- 把下面 **代码 1 ~ 代码 4** 分别点右上角「复制按钮」贴进对应的第 1~4 个代码框；
+- **记住：必须从 1 到 4 挨个点左上角 `▶` 运行！上一格出现绿色对勾 ✅ 再点下一格！**
+
+*(说明：这套 4 段代码结构很清晰，如果你以后想自己改下载源、换别的 ComfyUI 插件、底模或 LoRA，也可以直接照这个思路改写；不想折腾的话直接原封不动复制用就行。)*
+
+![第5步：加格子并按1到4挨个运行](assets/guide/step5_paste_and_run.jpg)
+
+---
+
+#### ▶ 代码 1：检查显卡 + 连接你的 Google 云盘（你的云端 U 盘）
 ```python
 # === 代码 1：检查 GPU 并挂载 Google Drive（保存工作流与成图）===
 import os, shutil, torch
@@ -67,26 +110,32 @@ if drive_free_gb >= 22.0:
 else:
     print("ℹ️ Drive 剩余空间 < 22 GB：仅把工作流和出图保存到 Drive（模型放 Colab 高速临时盘，避免撑爆空间）。")
 ```
+- 点第 1 格的 **`▶`** 后，屏幕中间会弹出一个询问框：**「Permit this notebook to access your Google Drive files?（允许此笔记本访问您的 Google 云端硬盘文件吗？）」**
+- 点蓝色的 **`Connect to Google Drive`（连接到 Google 云端硬盘）**，在跳出来的授权窗口里选你的 Google 账号，一路点 **`继续 / 允许`** 即可。
+- *为什么要连云盘？因为云端电脑关机后会清空，连上云盘后，你的模板和画出来的图都会永久存在你自己云盘里！*
 
-#### 代码 2：安装 ComfyUI 并写入纯原生 8 步基础工作流
-> 自动拉取最新 ComfyUI 并写入 `krea2_turbo_basic.json`（仅 9 个官方内置节点，零第三方插件依赖）。
+![第6步：点蓝字允许连接Google云盘](assets/guide/step6_drive_allow.jpg)
 
+---
+
+#### ▶ 代码 2：安装画画软件 ComfyUI + 导入基础画画模板
+等代码 1 出现绿色对勾后，点第 2 格的 **`▶`**。这一步大概要等 1 分钟，看到最后打印 **`✅ 代码 2 完成！请继续点击运行代码 3。`** 即可。
 ```python
-# === 代码 2：安装 ComfyUI 并写入纯原生基础工作流 ===
-import base64, json, os, shutil, zlib
+# === 代码 2：安装画画软件 ComfyUI，并下载基础模板 ===
+import os, shutil, urllib.request
 
 os.chdir("/content")
 PERSIST_DIR = "/content/drive/MyDrive/Krea2_Colab"
 if not os.path.exists(PERSIST_DIR):
-    raise RuntimeError("❌ 请先运行代码 1 完成 Google Drive 挂载！")
+    raise RuntimeError("❌ 请先运行代码 1，连接好 Google 云盘！")
 
 if not os.path.exists("/content/ComfyUI/main.py"):
     !rm -rf /content/ComfyUI
-    print("🔄 正在克隆 ComfyUI 主程序...")
+    print("🔄 正在下载画画软件 ComfyUI...")
     !git clone -q https://github.com/comfyanonymous/ComfyUI.git /content/ComfyUI
 
 %cd /content/ComfyUI
-print("📦 正在安装依赖（约 1 分钟）...")
+print("📦 正在安装软件依赖（约 1 分钟，看到转圈不要关掉页面）...")
 !pip install -q -r /content/ComfyUI/requirements.txt
 
 def ensure_symlink(local_path, drive_path):
@@ -109,42 +158,21 @@ if drive_free_gb >= 22.0 or has_cached:
     for sub in ["diffusion_models", "text_encoders", "vae"]:
         ensure_symlink(f"/content/ComfyUI/models/{sub}", f"{PERSIST_DIR}/models/{sub}")
 
-WF_B64 = (
-    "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"
-)
 wf_target = os.path.join(PERSIST_DIR, "user/default/workflows/krea2_turbo_basic.json")
 if not os.path.exists(wf_target):
-    with open(wf_target, "w", encoding="utf-8") as f:
-        json.dump(json.loads(zlib.decompress(base64.b64decode(WF_B64)).decode("utf-8")), f, ensure_ascii=False, indent=2)
-    print(f"📄 已部署基础工作流: {wf_target}")
+    wf_url = "https://raw.githubusercontent.com/zhenyuhan671-lab/krea2-colab-quickstart/main/workflows/krea2_turbo_basic.json"
+    urllib.request.urlretrieve(wf_url, wf_target)
+    print(f"📄 已下载基础画画模板: {wf_target}")
 
-print("\n✅ 代码 2 完成：ComfyUI 与基础工作流已就绪！请继续运行代码 3。")
+print("\n✅ 代码 2 完成！请继续点击运行代码 3。")
 ```
 
-#### 代码 3：下载 Krea-2 官方模型三件套（约 17.3 GB，免登录 Token）
-> 从 Hugging Face [`Comfy-Org/Krea-2`](https://huggingface.co/Comfy-Org/Krea-2) 下载底模、文本编码器与 VAE（如果云盘剩余空间 ≥ 22 GB 会自动缓存到云盘）。
+---
 
+#### ▶ 代码 3：下载 Krea-2 画画模型（约 17.3 GB，免登录 Token）
+等代码 2 出现绿色对勾后，点第 3 格的 **`▶`**。  
+这一步需要下载 3 个核心大模型文件（共约 17.3 GB），**大概要等 3 ~ 6 分钟，图标会一直转圈，耐心等它变成绿色对勾并打印 `✅ 代码 3 完成`！**
+*(贴心设计：如果你的 Google 云盘剩余空间大于 22 GB，代码会自动把模型缓存进云盘，下次重启秒开；如果云盘是 15 GB 免费版，代码会自动放进 Colab 临时盘，绝对不会撑爆你的云盘！)*
 ```python
 # === 代码 3：下载 Krea-2 官方模型三件套（共约 17.3 GB）===
 import os, shutil
@@ -177,8 +205,16 @@ shutil.rmtree(os.path.expanduser("~/.cache/huggingface/hub"), ignore_errors=True
 print("\n✅ 代码 3 完成：Krea-2 官方三件套已就绪！请继续运行代码 4 启动网页。")
 ```
 
-#### 代码 4：启动 ComfyUI 并生成网页链接
-> 等待底部输出出现 `To see the GUI go to: http://127.0.0.1:8188`，点击上方打印出的 **`https://xxxx.trycloudflare.com`** 链接进入 ComfyUI 网页（**务必只点 `trycloudflare.com` 链接，不要点其他地址**）。
+---
+
+#### ▶ 代码 4：启动 ComfyUI 网页并生成链接
+等代码 3 出现绿色对勾后，点第 4 格的 **`▶`**。稍等半分钟，下面日志会开始滚动：
+1. 看到输出里出现 **`To see the GUI go to: http://127.0.0.1:8188`**；
+2. 往上看几行，你会看到一串蓝色的 **`https://xxxxxx.trycloudflare.com`** 链接；
+3. **直接点击这个 `trycloudflare.com` 蓝色链接**，就会自动打开画画网页啦！
+
+> ⚠️ **关键防坑提醒**：  
+> 代码 4 跑起来之后**不要手动停止第 4 格**（让它一直转圈挂在后台提供网页服务，关了网页就断了！）。另外如果以后你在别处看到 `.colab.dev` 之类的地址千万别点，**只点 `trycloudflare.com` 这个链接**，不然左侧工作流会加载不出来。
 
 ```python
 # === 代码 4：启动 ComfyUI 并生成本机可直接点击打开的公网链接 ===
@@ -228,26 +264,62 @@ print(f"⚙️ 检测到 GPU 显存: {vram_gb:.1f} GB，正在启动 ComfyUI...\
 
 ---
 
-### 第 3 步：进入 ComfyUI 网页 8 步出图 & 用完关闭
-1. 点击第 4 格输出的蓝色 `https://xxxx.trycloudflare.com` 链接，在新标签页打开 ComfyUI。
-2. 点击左侧边栏 **工作流图标（快捷键 `W`）** → 双击打开 **`krea2_turbo_basic.json`**。
-3. 在 **`4. 正向提示词`** 框里修改英文画面描述，右侧采样器保持默认 **`8 步` / `CFG = 1.0` / `euler` / `simple`**。
-4. 点击右上角蓝色 **`运行（Run）`** 按钮，等待出图完成（成图会自动保存在你的 Google Drive `Krea2_Colab/output/` 目录下）。
-5. **用完释放算力**：回到 Colab 页面，先点第 4 格停止键 **`■`**，再点右上角 `RAM/磁盘` 旁的 **`▼` → `断开连接并删除运行时`**。
+### 第 5 步：进入画画网页，改一句话直接出图！
+
+点进蓝色 `trycloudflare.com` 链接后，对照下面这 4 个红框点就行了：
+1. **点 ①（最左边图标 `Workflows / 工作流`）**：在弹出的列表里双击打开提前给你备好的 **`krea2_turbo_basic.json`**；
+2. **改 ②（`4. 正向提示词`）**：把框里的英文删掉，换成你想画的画面英文描述；
+3. **检查 ③（采样参数千万别乱改）**：确认 `steps = 8`、`cfg = 1.0`、`sampler_name = euler`、`scheduler = simple`，**不要改成 20 步或提高 CFG，改高了反而会画糊！**
+4. **点 ④（右上角蓝色 `Run / 运行`）**：点一下，等几十秒到 1 分钟，图就画出来啦！
+
+![第7步：在ComfyUI网页打开模板并点Run出图](assets/guide/step7_comfyui_run.jpg)
 
 ---
 
-## 三、配套文件说明
-- 完整 4 格笔记本文件（也可以直接在 Colab 里点「上传笔记本」导入）：[`notebooks/Krea2_Colab_Quickstart.ipynb`](notebooks/Krea2_Colab_Quickstart.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zhenyuhan671-lab/krea2-colab-quickstart/blob/main/notebooks/Krea2_Colab_Quickstart.ipynb)
-- 纯原生基础工作流文件：[`workflows/krea2_turbo_basic.json`](workflows/krea2_turbo_basic.json)
-- 官方模型来源：[`Comfy-Org/Krea-2`](https://huggingface.co/Comfy-Org/Krea-2)
+## 三、不会写英文提示词？画好的图怎么存？
+
+### 1. 不会写英文提示词怎么办？
+直接打开你平时聊天的 **Gemini**（或者任何翻译软件），对它说一句话：
+> `帮我把下面这句话翻译成适合 AI 绘画的英文提示词，只给我英文：` + 你想画的中文画面
+
+然后把英文复制粘进第 ② 个框 **`4. 正向提示词`** 就行！这里也送你 **3 个复制就能直接出好图的英文模板**：
+
+- **雨夜电车少女**：
+  ```text
+  Anime style illustration of a short-haired girl in a sailor uniform sitting beside a rain-streaked train window at twilight, warm golden streetlights glowing through raindrops, cinematic lighting, melancholic cozy atmosphere, ultra-detailed.
+  ```
+- **暖阳胶片少女**：
+  ```text
+  Anime illustration, a girl wearing an oversized cream knit sweater holding up 35mm film strips toward warm afternoon window sunlight, glowing dust motes, vivid shadows, nostalgic camera shop background, crisp high detail.
+  ```
+- **电影感湖畔木屋（风景写实）**：
+  ```text
+  A cinematic wide-angle photograph at golden hour, a minimalist glass and concrete pavilion beside a calm misty mountain lake, warm sunlight reflecting across the water, ultra-sharp architectural details, Kodak Portra 400 aesthetic.
+  ```
+
+### 2. 画好的图怎么下载到电脑？
+- **最简单的方法**：图画完后，会直接出现在最右边 **`9. 保存到 Google Drive`** 框里。鼠标右键点击图片 → 点 **`Save Image`** 就能直接保存到你的电脑！
+- **自动云端备份**：不用担心刷新网页图没了，每画完一张图都已经自动存进了你 **Google 云端硬盘 → `Krea2_Colab` → `output`** 文件夹里。
+
+### 3. 画完不玩了记得省点（好习惯）
+画完收工不玩的时候，回到 Colab 网页，点击第 4 格左上角的停止键 **`■`**，再点右上角 `RAM / Disk` 旁边的 **`▼` 下拉箭头 → `Disconnect and delete runtime`（断开连接并删除运行时）**，这样就不会在后台继续扣你的算力点啦！
 
 ---
 
-## 四、常见问题 FAQ
-- **Q：为什么重启 Colab 后还要等几分钟下模型？**
-  - 如果 Google Drive 只有 15 GB 免费空间，放不下 17.3 GB 模型，每次重启临时盘会重新拉取模型，但你的**工作流和生成的所有图片**都在 Drive `Krea2_Colab/` 里保留着。若 Drive 空间充足，后续重启会自动跳过下载。
-- **Q：从左侧 `workflows` 点不开/拉不出工作流？**
-  - 请确认打开的是 **`https://xxxx.trycloudflare.com`** 链接，不要点 `colab.dev` 链接；也可以直接把本仓库的 `workflows/krea2_turbo_basic.json` 拖进 ComfyUI 网页空白处加载。
-- **Q：出图发糊或颜色过曝怎么办？**
-  - Krea-2 Turbo 是 8 步蒸馏模型，请确认 `KSampler` 里的 **`CFG` 为 `1.0`**、**`steps` 为 `8`**、**`sampler_name` 为 `euler`**，不要调高步数或 CFG。
+## 四、配套文件说明
+- 完整 4 格笔记本文件（可直接打开或上传进 Colab）：[`notebooks/Krea2_Colab_Quickstart.ipynb`](notebooks/Krea2_Colab_Quickstart.ipynb)
+- 纯原生基础工作流文件（仅 9 个 ComfyUI 官方内置节点，零第三方插件）：[`workflows/krea2_turbo_basic.json`](workflows/krea2_turbo_basic.json)
+- 官方模型来源（Comfy-Org 免登录直下）：[`Comfy-Org/Krea-2`](https://huggingface.co/Comfy-Org/Krea-2)
+
+---
+
+## 五、遇到红字报错怎么办？（小白自查表）
+
+| 遇到的现象 | 原因是什么 | 怎么解决 |
+| :--- | :--- | :--- |
+| 运行代码 1 报错 `❌ 未检测到 GPU` | 第 3 步忘选显卡了 | 点顶部 `Runtime（代码执行程序） -> Change runtime type（更改运行时类型）` 选中 `T4 GPU` 点 `Save`，再重新运行代码 1。 |
+| 运行代码 2 / 3 / 4 报错 `❌ 请先运行代码 X` | 跳着点运行了，或者上一格还没跑完 | 严格按 `1 → 2 → 3 → 4` 顺序，等上一格左上角变成**绿色小对勾 ✅** 再点下一格。 |
+| 第 1 格一直卡住没反应 | 弹出的 Google 云盘授权框被你关掉了或挡住了 | 重新点一次代码 1 的 `▶`，弹出小窗点 **`Connect to Google Drive`** 并选账号点 **`允许`**。 |
+| 进了 ComfyUI 左侧工作流是空的 / 报错 | 点成了别的地址，或者代码 2 没跑完 | 回到 Colab 看代码 4 输出，**只点 `https://xxxx.trycloudflare.com` 这个链接**；或者把本仓库 `workflows/krea2_turbo_basic.json` 下载到电脑直接拖进 ComfyUI 网页空白处。 |
+| 画出来的图颜色怪、糊成一团 | 步数或 CFG 被调高了 | 点一下画布上第 7 格 `KSampler`，确认 `steps` 是 **`8`**、`cfg` 是 **`1.0`**、`sampler_name` 是 **`euler`**。 |
+| 怎么调节图片横屏 / 竖屏大小？ | 想改分辨率 | 点画布第 6 格 `EmptyLatentImage`，横屏一般 `1280×720`，竖屏可以改 `720×1280` 或 `1024×1024`。 |
