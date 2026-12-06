@@ -2,9 +2,9 @@
 
 > **一句话看懂这个项目是干嘛的**：  
 > 如果你开通了 **Gemini 付费会员**（Google AI Pro / Ultra），其实 Google 每个月都会白送你一台**带高性能显卡的云端电脑**（叫 **Google Colab**）。  
-> 你**不需要买几千块钱的电脑显卡**，也不用折腾任何本地安装，只要在浏览器里按图片点几下、复制 4 段代码，10 分钟就能在云端跑通 **Krea-2** 8 步极速出图！
+> 你**不需要买几千块钱的电脑显卡**，也不用折腾任何本地安装，只要在浏览器里按图片点几下、复制 4 段代码，10 分钟就能在云端把 **Krea-2** 部署跑通、顺利出图！
 
-### 用这套流程画出来的实际效果（全部由 Krea-2 生成）
+### Krea-2 云端成品视觉参考（以下为 2K 进阶效果；教程带你先用官方流程在云端部署跑通）
 
 | 暖阳胶片暗房 | 彩光午后女孩 | 雨夜电车少女 |
 | :---: | :---: | :---: |
@@ -26,7 +26,7 @@
   - 用最基础的 **T4 显卡**：玩 1 个小时大约扣 **`1.5` 点** → 200 点够你玩 **115 ~ 140 小时**！
   - 用更快的 **L4 显卡**：玩 1 个小时大约扣 **`2.5` 点** → 画图更快，看到列表里有也可以优先选。
 - **第一次装环境贵吗？**
-  - 第一次照本教程安装、下载模型大概花 10 分钟，**只扣大约 `0.3` 点**；后面按 8 步极速出图算，**200 点一个月画两三千张完全够用！**
+  - 第一次照本教程安装、下载模型大概花 10 分钟，**只扣大约 `0.3` 点**；后面按基础参数跑图算，**200 点一个月画两三千张完全够用！**
 
 ### 3. 看懂代码运行的 3 种图标（小白必看！）
 等会儿你贴入代码后，每段代码左上角都会有一个「播放键 `▶`」，点它之后只有 3 种状态：
@@ -51,7 +51,7 @@
 
 ### 第 2 步：点击「新建笔记本」
 登录进来后，点左上方那个浅蓝色的 **`+ New notebook`（+ 新建笔记本）** 按钮。  
-*(可以把「笔记本」理解成一块空白工作台，等会儿我们把 4 段代码贴进去跑。)*
+*(小提示：如果一打开网页中间弹出了深色的「打开笔记本」列表框，直接点弹窗右下角的 **`取消 / Cancel`** 关掉它，就能看到左上角那颗浅蓝色 **`+ 新建笔记本`** 按钮。把「笔记本」理解成一块空白工作台，等会儿我们把 4 段代码贴进去跑。)*
 
 ![第2步：点击新建笔记本](assets/guide/step2_new_notebook.jpg)
 
@@ -86,9 +86,9 @@
 
 ---
 
-#### ▶ 代码 1：检查显卡 + 连接你的 Google 云盘（你的云端 U 盘）
+#### ▶ 代码 1：检查显卡 + 连接你的 Google 云盘（把整个项目与模型永久存进云盘，下次免重下）
 ```python
-# === 代码 1：检查 GPU 并挂载 Google Drive（保存工作流与成图）===
+# === 代码 1：检查 GPU 并连接 Google Drive（把整个项目与模型永久存到云盘，下次免重下）===
 import os, shutil, torch
 from google.colab import drive
 
@@ -99,89 +99,75 @@ else:
 
 drive.mount("/content/drive", force_remount=False)
 
-PERSIST_DIR = "/content/drive/MyDrive/Krea2_Colab"
-for sub in ["user/default/workflows", "output", "input"]:
-    os.makedirs(os.path.join(PERSIST_DIR, sub), exist_ok=True)
+COMFY_DIR = "/content/drive/MyDrive/Krea2_Colab/ComfyUI"
+os.makedirs(COMFY_DIR, exist_ok=True)
 
 drive_free_gb = shutil.disk_usage("/content/drive/MyDrive").free / (1024**3)
 print(f"☁️ Google Drive 剩余空间: {drive_free_gb:.1f} GB")
-if drive_free_gb >= 22.0:
-    print("✅ Drive 空间充足：本次会将 17.3GB 官方模型也缓存到 Drive，下次重启免重下！")
+if os.path.exists(f"{COMFY_DIR}/models/diffusion_models/krea2_turbo_fp8_scaled.safetensors"):
+    print("🎉 检测到云盘里已存有 ComfyUI 项目与 Krea-2 模型，后续步骤会自动跳过下载，秒级启动！")
+elif drive_free_gb < 22.0:
+    print("⚠️ 提示：Google 云盘可用空间不足 22 GB，建议清理空间或换用已开通 Gemini Pro/Ultra（含 2TB+ 云盘）的账号，以免模型存不完整。")
 else:
-    print("ℹ️ Drive 剩余空间 < 22 GB：仅把工作流和出图保存到 Drive（模型放 Colab 高速临时盘，避免撑爆空间）。")
+    print("✅ Drive 空间充足！整个项目、17.3GB 模型、工作流和出图都会永久保存在云盘，下次打开直接运行即可，不用重下。")
 ```
 - 点第 1 格的 **`▶`** 后，屏幕中间会弹出一个询问框：**「Permit this notebook to access your Google Drive files?（允许此笔记本访问您的 Google 云端硬盘文件吗？）」**
 - 点蓝色的 **`Connect to Google Drive`（连接到 Google 云端硬盘）**，在跳出来的授权窗口里选你的 Google 账号，一路点 **`继续 / 允许`** 即可。
-- *为什么要连云盘？因为云端电脑关机后会清空，连上云盘后，你的模板和画出来的图都会永久存在你自己云盘里！*
+- *为什么要连云盘？因为 Colab 的免费/临时电脑关机后本地盘会清空！连上你的 Google 云盘后，**整个 ComfyUI 软件、17.3GB 官方模型、工作流模板、常用 LoRA 以及画出来的每一张图，全部都会永久保存在你自己的 Google 云盘里（Pro 会员自带 2TB、Ultra 自带 30TB 空间）**。以后每次重开 Colab，不需要再重新克隆软件、也不需要再重新下载模型，十几秒检查跳过就能直接开画！*
 
 ![第6步：点蓝字允许连接Google云盘](assets/guide/step6_drive_allow.jpg)
 
 ---
 
-#### ▶ 代码 2：安装画画软件 ComfyUI + 导入基础画画模板
-等代码 1 出现绿色对勾后，点第 2 格的 **`▶`**。这一步大概要等 1 分钟，看到最后打印 **`✅ 代码 2 完成！请继续点击运行代码 3。`** 即可。
+#### ▶ 代码 2：安装画画软件 ComfyUI 到云盘 + 导入基础画画模板
+等代码 1 出现绿色对勾后，点第 2 格的 **`▶`**。首次运行大概要等 1 分钟（下次打开因为云盘里已经存好了 ComfyUI，会自动跳过克隆，只需要几秒装好当前机器依赖），看到最后打印 **`✅ 代码 2 完成！请继续点击运行代码 3。`** 即可。
 ```python
-# === 代码 2：安装画画软件 ComfyUI，并下载基础模板 ===
-import os, shutil, urllib.request
+# === 代码 2：安装画画软件 ComfyUI 到云盘，并写入基础模板（已有则自动跳过下载）===
+import os, urllib.request
 
-os.chdir("/content")
-PERSIST_DIR = "/content/drive/MyDrive/Krea2_Colab"
-if not os.path.exists(PERSIST_DIR):
+COMFY_DIR = "/content/drive/MyDrive/Krea2_Colab/ComfyUI"
+if not os.path.exists("/content/drive/MyDrive"):
     raise RuntimeError("❌ 请先运行代码 1，连接好 Google 云盘！")
 
-if not os.path.exists("/content/ComfyUI/main.py"):
-    !rm -rf /content/ComfyUI
-    print("🔄 正在下载画画软件 ComfyUI...")
-    !git clone -q https://github.com/comfyanonymous/ComfyUI.git /content/ComfyUI
+if not os.path.exists(f"{COMFY_DIR}/main.py"):
+    print("🔄 首次部署：正在把画画软件 ComfyUI 下载到你的 Google 云盘...")
+    !git clone -q https://github.com/comfyanonymous/ComfyUI.git "{COMFY_DIR}"
+else:
+    print("⏭️ 检测到云盘已保存 ComfyUI 主程序，跳过克隆下载！")
 
-%cd /content/ComfyUI
-print("📦 正在安装软件依赖（约 1 分钟，看到转圈不要关掉页面）...")
-!pip install -q -r /content/ComfyUI/requirements.txt
+os.chdir(COMFY_DIR)
+print("📦 正在为当前云端电脑装好运行依赖（约 30~60 秒，看到转圈不要关页面）...")
+!pip install -q -r "{COMFY_DIR}/requirements.txt" huggingface_hub
 
-def ensure_symlink(local_path, drive_path):
-    os.makedirs(drive_path, exist_ok=True)
-    if os.path.islink(local_path):
-        if os.readlink(local_path) == drive_path:
-            return
-        os.unlink(local_path)
-    elif os.path.exists(local_path):
-        shutil.rmtree(local_path)
-    os.makedirs(os.path.dirname(local_path), exist_ok=True)
-    os.symlink(drive_path, local_path)
+for sub in ["user/default/workflows", "output", "input", "models/diffusion_models", "models/text_encoders", "models/vae", "models/loras"]:
+    os.makedirs(os.path.join(COMFY_DIR, sub), exist_ok=True)
 
-for rel in ["user", "output", "input"]:
-    ensure_symlink(os.path.join("/content/ComfyUI", rel), os.path.join(PERSIST_DIR, rel))
-
-drive_free_gb = shutil.disk_usage("/content/drive/MyDrive").free / (1024**3)
-has_cached = os.path.exists(f"{PERSIST_DIR}/models/diffusion_models/krea2_turbo_fp8_scaled.safetensors")
-if drive_free_gb >= 22.0 or has_cached:
-    for sub in ["diffusion_models", "text_encoders", "vae"]:
-        ensure_symlink(f"/content/ComfyUI/models/{sub}", f"{PERSIST_DIR}/models/{sub}")
-
-wf_target = os.path.join(PERSIST_DIR, "user/default/workflows/krea2_turbo_basic.json")
+wf_target = os.path.join(COMFY_DIR, "user/default/workflows/krea2_turbo_basic.json")
 if not os.path.exists(wf_target):
     wf_url = "https://raw.githubusercontent.com/zhenyuhan671-lab/krea2-colab-quickstart/main/workflows/krea2_turbo_basic.json"
     urllib.request.urlretrieve(wf_url, wf_target)
-    print(f"📄 已下载基础画画模板: {wf_target}")
+    print(f"📄 已保存基础画画模板到云盘: {wf_target}")
+else:
+    print("⏭️ 基础画画模板已在云盘就绪！")
 
 print("\n✅ 代码 2 完成！请继续点击运行代码 3。")
 ```
 
 ---
 
-#### ▶ 代码 3：下载 Krea-2 画画模型（约 17.3 GB，免登录 Token）
+#### ▶ 代码 3：下载 Krea-2 官方模型到云盘（共约 17.3 GB，下次自动跳过）
 等代码 2 出现绿色对勾后，点第 3 格的 **`▶`**。  
-这一步需要下载 3 个核心大模型文件（共约 17.3 GB），**大概要等 3 ~ 6 分钟，图标会一直转圈，耐心等它变成绿色对勾并打印 `✅ 代码 3 完成`！**
-*(贴心设计：如果你的 Google 云盘剩余空间大于 22 GB，代码会自动把模型缓存进云盘，下次重启秒开；如果云盘是 15 GB 免费版，代码会自动放进 Colab 临时盘，绝对不会撑爆你的云盘！)*
+首次运行需要把 3 个核心大模型直接下载并永久存到你的 Google 云盘（共约 17.3 GB，**首次大概等 3 ~ 6 分钟，耐心等它变成绿色对勾并打印 `✅ 代码 3 完成`；以后每次重新开 Colab 都会检测到云盘已有模型并直接跳过，1 秒完成！**）
 ```python
-# === 代码 3：下载 Krea-2 官方模型三件套（共约 17.3 GB）===
+# === 代码 3：下载 Krea-2 官方模型三件套到云盘（共约 17.3 GB，下次自动跳过）===
 import os, shutil
 from huggingface_hub import hf_hub_download
 
-if not os.path.exists("/content/ComfyUI/main.py"):
+COMFY_DIR = "/content/drive/MyDrive/Krea2_Colab/ComfyUI"
+if not os.path.exists(f"{COMFY_DIR}/main.py"):
     raise RuntimeError("❌ 请先按顺序运行代码 1 和代码 2！")
 
-BASE_MODELS = "/content/ComfyUI/models"
+BASE_MODELS = os.path.join(COMFY_DIR, "models")
 targets = [
     ("diffusion_models/krea2_turbo_fp8_scaled.safetensors", 8000),
     ("text_encoders/qwen3vl_4b_fp8_scaled.safetensors", 3000),
@@ -191,23 +177,23 @@ targets = [
 for rfile, min_mb in targets:
     dst = os.path.join(BASE_MODELS, rfile)
     if os.path.isfile(dst) and os.path.getsize(dst) >= min_mb * 1024 * 1024:
-        print(f"⏭️ 已存在，跳过: {os.path.basename(dst)}")
+        print(f"⏭️ 云盘已存在，跳过下载: {os.path.basename(dst)}")
         continue
     tmp = "/tmp/hf_dl"
     shutil.rmtree(tmp, ignore_errors=True)
-    print(f"⬇️ 正在从 Hugging Face (Comfy-Org/Krea-2) 下载 {os.path.basename(dst)} ...")
+    print(f"⬇️ 正在从 Hugging Face (Comfy-Org/Krea-2) 下载 {os.path.basename(dst)} 到云盘...")
     dl = hf_hub_download(repo_id="Comfy-Org/Krea-2", filename=rfile, local_dir=tmp)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.move(dl, dst)
     shutil.rmtree(tmp, ignore_errors=True)
 
 shutil.rmtree(os.path.expanduser("~/.cache/huggingface/hub"), ignore_errors=True)
-print("\n✅ 代码 3 完成：Krea-2 官方三件套已就绪！请继续运行代码 4 启动网页。")
+print("\n✅ 代码 3 完成：Krea-2 官方三件套已永久存入云盘！请继续运行代码 4 启动网页。")
 ```
 
 ---
 
-#### ▶ 代码 4：启动 ComfyUI 网页并生成链接
+#### ▶ 代码 4：从云盘启动 ComfyUI 网页并生成链接
 等代码 3 出现绿色对勾后，点第 4 格的 **`▶`**。稍等半分钟，下面日志会开始滚动：
 1. 看到输出里出现 **`To see the GUI go to: http://127.0.0.1:8188`**；
 2. 往上看几行，你会看到一串蓝色的 **`https://xxxxxx.trycloudflare.com`** 链接；
@@ -216,16 +202,18 @@ print("\n✅ 代码 3 完成：Krea-2 官方三件套已就绪！请继续运行
 ![第6步补充：只点蓝色 trycloudflare 链接](assets/guide/step6b_trycloudflare.jpg)
 
 > ⚠️ **关键防坑提醒**：  
-> 代码 4 跑起来之后**不要手动停止第 4 格**（让它一直转圈挂在后台提供网页服务，关了网页就断了！）。另外如果以后你在别处看到 `.colab.dev` 之类的地址千万别点，**只点 `trycloudflare.com` 这个链接**，不然左侧工作流会加载不出来。
+> 代码 4 跑起来之后**不要手动停止第 4 格**（让它一直转圈挂在后台提供网页服务，关了网页就断了！）。另外如果以后你在别处看到 `.colab.dev` 之类的地址千万别点，**只点 `trycloudflare.com` 这个链接**，不然左侧工作流会加载不出来。  
+> 提示：因为模型直接保存在 Google 云盘，每次新开机后**第 1 次点生成时，把大模型从云盘载入显卡大约需要 1~2 分钟**，耐心等待加载完成即可（第二张起就会很快）。
 
 ```python
-# === 代码 4：启动 ComfyUI 并生成本机可直接点击打开的公网链接 ===
+# === 代码 4：从云盘启动 ComfyUI 并生成本机可直接点击打开的公网链接 ===
 import os, re, socket, subprocess, threading, time, torch
 
-if not os.path.exists("/content/ComfyUI/main.py") or not os.path.exists("/content/ComfyUI/models/diffusion_models/krea2_turbo_fp8_scaled.safetensors"):
+COMFY_DIR = "/content/drive/MyDrive/Krea2_Colab/ComfyUI"
+if not os.path.exists(f"{COMFY_DIR}/main.py") or not os.path.exists(f"{COMFY_DIR}/models/diffusion_models/krea2_turbo_fp8_scaled.safetensors"):
     raise RuntimeError("❌ 请先按顺序运行代码 1、2、3！")
 
-%cd /content/ComfyUI
+os.chdir(COMFY_DIR)
 !pkill -f "cloudflared" 2>/dev/null || true
 !pkill -f "python.*main.py" 2>/dev/null || true
 
@@ -268,11 +256,11 @@ print(f"⚙️ 检测到 GPU 显存: {vram_gb:.1f} GB，正在启动 ComfyUI...\
 
 ### 第 5 步：进入画画网页，改一句话直接出图！
 
-点进蓝色 `trycloudflare.com` 链接后，对照下面这 4 个红框点就行了：
-1. **点 ①（最左边图标 `Workflows / 工作流`）**：在弹出的列表里双击打开提前给你备好的 **`krea2_turbo_basic.json`**；
+点进蓝色 `trycloudflare.com` 链接后，对照下面这 4 个步骤点就行了：
+1. **点 ①（最左边图标 `Workflows / 工作流`）**：在弹出的列表里点击打开提前给你备好的 **`krea2_turbo_basic`**；
 2. **改 ②（`4. 正向提示词`）**：把框里的英文删掉，换成你想画的画面英文描述；
 3. **检查 ③（采样参数千万别乱改）**：确认 `steps = 8`、`cfg = 1.0`、`sampler_name = euler`、`scheduler = simple`，**不要改成 20 步或提高 CFG，改高了反而会画糊！**
-4. **点 ④（右上角蓝色 `Run / 运行`）**：点一下，等几十秒到 1 分钟，图就画出来啦！
+4. **点 ④（右上角蓝色 `Run / 运行`）**：点一下，首次从云盘载入模型到显卡约需 1~2 分钟，之后很快就能出图啦！
 
 ![第7步：在ComfyUI网页打开模板并点Run出图](assets/guide/step7_comfyui_run.jpg)
 
@@ -284,24 +272,24 @@ print(f"⚙️ 检测到 GPU 显存: {vram_gb:.1f} GB，正在启动 ComfyUI...\
 直接打开你平时聊天的 **Gemini**（或者任何翻译软件），对它说一句话：
 > `帮我把下面这句话翻译成适合 AI 绘画的英文提示词，只给我英文：` + 你想画的中文画面
 
-然后把英文复制粘进第 ② 个框 **`4. 正向提示词`** 就行！这里也送你 **3 个复制就能直接出好图的英文模板**：
+然后把英文复制粘进第 ② 个框 **`4. 正向提示词`** 就行！这里也送你 **3 组复制就能直接用来测试基础出图的英文提示词模板**：
 
-- **雨夜电车少女**：
+- **暖阳胶片暗房（示例 1）**：
+  ```text
+  Anime illustration, a girl wearing an oversized cream knit sweater holding up 35mm film strips toward warm afternoon window sunlight, glowing dust motes, vivid shadows, nostalgic camera shop background, ultra-detailed.
+  ```
+- **彩光午后女孩（示例 2）**：
+  ```text
+  Anime portrait, a dark-haired girl resting her head gently on folded arms beside a window with rainbow prism sunlight refracting across her white jacket, soft warm highlights, expressive sparkling eyes, ultra-detailed.
+  ```
+- **雨夜电车少女（示例 3）**：
   ```text
   Anime style illustration of a short-haired girl in a sailor uniform sitting beside a rain-streaked train window at twilight, warm golden streetlights glowing through raindrops, cinematic lighting, melancholic cozy atmosphere, ultra-detailed.
-  ```
-- **暖阳胶片少女**：
-  ```text
-  Anime illustration, a girl wearing an oversized cream knit sweater holding up 35mm film strips toward warm afternoon window sunlight, glowing dust motes, vivid shadows, nostalgic camera shop background, crisp high detail.
-  ```
-- **电影感湖畔木屋（风景写实）**：
-  ```text
-  A cinematic wide-angle photograph at golden hour, a minimalist glass and concrete pavilion beside a calm misty mountain lake, warm sunlight reflecting across the water, ultra-sharp architectural details, Kodak Portra 400 aesthetic.
   ```
 
 ### 2. 画好的图怎么下载到电脑？
 - **最简单的方法**：图画完后，会直接出现在最右边 **`9. 保存到 Google Drive`** 框里。鼠标右键点击图片 → 点 **`Save Image`** 就能直接保存到你的电脑！
-- **自动云端备份**：不用担心刷新网页图没了，每画完一张图都已经自动存进了你 **Google 云端硬盘 → `Krea2_Colab` → `output`** 文件夹里。
+- **自动云端备份**：不用担心刷新网页图没了，每画完一张图都已经自动存进了你 **Google 云端硬盘 → `Krea2_Colab` → `ComfyUI` → `output`** 文件夹里。
 
 ### 3. 画完不玩了记得省点（好习惯）
 画完收工不玩的时候，回到 Colab 网页，点击第 4 格左上角的停止键 **`■`**，再点右上角 `RAM / Disk` 旁边的 **`▼` 下拉箭头 → `Disconnect and delete runtime`（断开连接并删除运行时）**，这样就不会在后台继续扣你的算力点啦！
@@ -323,6 +311,7 @@ print(f"⚙️ 检测到 GPU 显存: {vram_gb:.1f} GB，正在启动 ComfyUI...\
 | 运行代码 2 / 3 / 4 报错 `❌ 请先运行代码 X` | 跳着点运行了，或者上一格还没跑完 | 严格按 `1 → 2 → 3 → 4` 顺序，等上一格左上角变成**绿色小对勾 ✅** 再点下一格。 |
 | 第 1 格一直卡住没反应 | 弹出的 Google 云盘授权框被你关掉了或挡住了 | 重新点一次代码 1 的 `▶`，弹出小窗点 **`Connect to Google Drive`** 并选账号点 **`允许`**。 |
 | 进了 ComfyUI 左侧工作流是空的 / 报错 | 点成了别的地址，或者代码 2 没跑完 | 回到 Colab 看代码 4 输出，**只点 `https://xxxx.trycloudflare.com` 这个链接**；或者把本仓库 `workflows/krea2_turbo_basic.json` 下载到电脑直接拖进 ComfyUI 网页空白处。 |
+| 点运行后第一张图等了快 2 分钟 | 模型从云盘挂载目录首次读入显卡 | 正常现象！云盘读取大模型约需 1~2 分钟，请看后台日志耐心等加载完，第二张起会快很多。 |
 | 画出来的图颜色怪、糊成一团 | 步数或 CFG 被调高了 | 点一下画布上第 7 格 `KSampler`，确认 `steps` 是 **`8`**、`cfg` 是 **`1.0`**、`sampler_name` 是 **`euler`**。 |
 | 怎么调节图片横屏 / 竖屏大小？ | 想改分辨率 | 点画布第 6 格 `EmptyLatentImage`，横屏一般 `1280×720`，竖屏可以改 `720×1280` 或 `1024×1024`。 |
 
@@ -338,110 +327,115 @@ print(f"⚙️ 检测到 GPU 显存: {vram_gb:.1f} GB，正在启动 ComfyUI...\
 - **常见搭配开源插件与高清放大模型（按白垩光项目需要选装）**：
   - `XB_ToolBox` 工具节点：[https://github.com/wjluoxiao/XB_ToolBox](https://github.com/wjluoxiao/XB_ToolBox)
   - `ComfyUI_UltimateSDUpscale` 高清放大节点：[https://github.com/ssitu/ComfyUI_UltimateSDUpscale](https://github.com/ssitu/ComfyUI_UltimateSDUpscale)
-  - `4x-UltraSharp` 放大模型（Hugging Face）：`Kim2091/UltraSharp`（`4x-UltraSharp.pth`）
+  - `4x-UltraSharp` 放大模型（Hugging Face）：`Kim2091/UltraSharp`（`4x-UltraSharp.pth`，下载后放入 `Krea2_Colab/ComfyUI/models/upscale_models/`）
 
-### 2. Krea-2 常用风格 LoRA 一键下载代码（按需开关，永久存进云盘）
+### 2. Krea-2 常用风格 LoRA 单点下载代码（想要哪个直接复制哪一段，不用改代码！）
 
-| LoRA 文件名 | 风格说明 | 来源 |
-| :--- | :--- | :--- |
-| `Krea_2_in_real_krea2.safetensors` | 写实质感增强 | ModelScope |
-| `NIJISIS_krea2_V_2.safetensors` | Niji 二次元插画风 | Hugging Face |
-| `kieed_style_krea2_v2.safetensors` | Kieed 清新插画风 | Hugging Face |
-| `kazutake-hazano_k2_v1.safetensors` | 日系厚涂画风 | Hugging Face |
-| `krea2-masterpieces-v51.safetensors` | 画面精致度强化 | Hugging Face |
-| `krea2_auroraNostalgia(极光旧梦)-AURORAL-1.0_rank64_svd.safetensors` | 极光旧梦光影质感 | Civitai |
+> **怎么用？**  
+> 在 Colab 里跑完**代码 2（或代码 3）**之后、点**代码 4**启动网页之前，点 **`+ 代码`** 多加一格，**你想要哪个画风，就直接点下面对应那一格右上角「复制」贴进去点 `▶` 运行即可（完全不用自己改任何代码！）**。所有模型都会永久存在你的 Google 云盘 `Krea2_Colab/ComfyUI/models/loras/` 里，下次打开 Colab 也不用重新下载！  
+> 下载完运行代码 4 打开网页后，在 ComfyUI 画布空白处双击搜索 **`LoraLoader`** 节点，把下好的 LoRA 接进底模和采样器之间就能出图。*(如果已经运行了代码 4，只需点代码 4 左上角 `■` 停止，下完 LoRA 再点一次代码 4 `▶` 即可。)*
 
-**怎么用？**
-1. 在 Colab 里**跑完代码 2（或代码 3）之后、点代码 4 启动网页之前**，点 **`+ Code`** 多加一格，把下面代码复制进去；
-2. 不想下载某个 LoRA 的话，只要把第一段 `SELECT_LORAS` 里对应那一行的 **`True` 改成 `False`** 就行，省时间又省云盘空间；
-3. 点 **`▶`** 跑完之后再运行代码 4 打开网页；在 ComfyUI 画布空白处双击搜索 **`LoraLoader`** 节点，就能把下载好的 LoRA 接进底模和采样器之间使用了。  
-   *(如果已经先点开了代码 4，想加 LoRA 时先点代码 4 左上角 **`■`** 暂停，跑完下面这格再重新运行一次代码 4 即可。)*
-
+#### ① 写实质感增强 (`Krea_2_in_real_krea2.safetensors`)
 ```python
-# === 可选扩展：按需下载 Krea-2 常用风格 LoRA（永久存到 Google 云盘）===
-# 💡 把不需要的 LoRA 改成 False，只会下载你保留为 True 的项目！
-SELECT_LORAS = {
-    "Krea_2_in_real_krea2.safetensors": True,                                  # 写实质感增强 (ModelScope)
-    "NIJISIS_krea2_V_2.safetensors": True,                                     # Niji 二次元插画风 (HF)
-    "kieed_style_krea2_v2.safetensors": True,                                  # Kieed 清新插画风 (HF)
-    "kazutake-hazano_k2_v1.safetensors": True,                                 # 日系厚涂画风 (HF)
-    "krea2-masterpieces-v51.safetensors": True,                                # 画面精致度强化 (HF)
-    "krea2_auroraNostalgia(极光旧梦)-AURORAL-1.0_rank64_svd.safetensors": True, # 极光旧梦光影质感 (Civitai)
-}
+import os, subprocess
+dst = "/content/drive/MyDrive/Krea2_Colab/ComfyUI/models/loras/Krea_2_in_real_krea2.safetensors"
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+if not os.path.exists(dst):
+    subprocess.run(["curl", "-fL", "--retry", "3", "-A", "Mozilla/5.0", "-o", dst, "https://www.modelscope.cn/models/hdsmlz/Krea_2_in_real_krea2/resolve/master/Krea_2_in_real_krea2_3320272_epoch_20.safetensors"], check=True)
+print("✅ 已保存到云盘:", dst)
+```
 
+#### ② Niji 二次元插画风 (`NIJISIS_krea2_V_2.safetensors`)
+```python
+import os, shutil
+from huggingface_hub import hf_hub_download
+dst = "/content/drive/MyDrive/Krea2_Colab/ComfyUI/models/loras/NIJISIS_krea2_V_2.safetensors"
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+if not os.path.exists(dst):
+    p = hf_hub_download("lucaszhouch/comfy-cloud-krea2-repro-20261011", "NIJISIS_krea2_V_2.safetensors", local_dir="/tmp/lora_dl")
+    shutil.move(p, dst); shutil.rmtree("/tmp/lora_dl", ignore_errors=True)
+print("✅ 已保存到云盘:", dst)
+```
+
+#### ③ Kieed 清新插画风 (`kieed_style_krea2_v2.safetensors`)
+```python
+import os, shutil
+from huggingface_hub import hf_hub_download
+dst = "/content/drive/MyDrive/Krea2_Colab/ComfyUI/models/loras/kieed_style_krea2_v2.safetensors"
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+if not os.path.exists(dst):
+    p = hf_hub_download("Avoiex/kieed_style_krea2_v2", "kieed_style_krea2_v2.safetensors", local_dir="/tmp/lora_dl")
+    shutil.move(p, dst); shutil.rmtree("/tmp/lora_dl", ignore_errors=True)
+print("✅ 已保存到云盘:", dst)
+```
+
+#### ④ 日系厚涂画风 (`kazutake-hazano_k2_v1.safetensors`)
+```python
+import os, shutil
+from huggingface_hub import hf_hub_download
+dst = "/content/drive/MyDrive/Krea2_Colab/ComfyUI/models/loras/kazutake-hazano_k2_v1.safetensors"
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+if not os.path.exists(dst):
+    p = hf_hub_download("k2loras/krea2-lora-archive", "2026-07-19/Krea-2/2210902_Style---Kazutake-Hazano--Newbie---Anima---Krea2/3145974/kazutake-hazano_k2_v1.safetensors", local_dir="/tmp/lora_dl")
+    shutil.move(p, dst); shutil.rmtree("/tmp/lora_dl", ignore_errors=True)
+print("✅ 已保存到云盘:", dst)
+```
+
+#### ⑤ 画面精致度强化 (`krea2-masterpieces-v51.safetensors`)
+```python
+import os, shutil
+from huggingface_hub import hf_hub_download
+dst = "/content/drive/MyDrive/Krea2_Colab/ComfyUI/models/loras/krea2-masterpieces-v51.safetensors"
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+if not os.path.exists(dst):
+    p = hf_hub_download("lucaszhouch/comfy-cloud-krea2-repro-20261011", "krea2-masterpieces-v51.safetensors", local_dir="/tmp/lora_dl")
+    shutil.move(p, dst); shutil.rmtree("/tmp/lora_dl", ignore_errors=True)
+print("✅ 已保存到云盘:", dst)
+```
+
+#### ⑥ 极光旧梦光影质感 (`krea2_auroraNostalgia_AURORAL_1.0.safetensors`)
+*(注：此文件来自 Civitai，如直连受限可在浏览器下载后手动上传至云盘 `Krea2_Colab/ComfyUI/models/loras/`)*
+```python
+import os, subprocess
+dst = "/content/drive/MyDrive/Krea2_Colab/ComfyUI/models/loras/krea2_auroraNostalgia_AURORAL_1.0.safetensors"
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+if not os.path.exists(dst):
+    subprocess.run(["curl", "-fL", "--retry", "3", "-A", "Mozilla/5.0", "-o", dst, "https://civitai.com/api/download/models/3405205?fileId=3331328"], check=True)
+print("✅ 已保存到云盘:", dst)
+```
+
+#### ⑦ 我全都要：一键下载以上全部 6 个 LoRA（不用改代码）
+```python
 import os, shutil, subprocess
 from huggingface_hub import hf_hub_download
 
-PERSIST_DIR = "/content/drive/MyDrive/Krea2_Colab"
-LORA_DRIVE = os.path.join(PERSIST_DIR, "models/loras")
-LORA_LOCAL = "/content/ComfyUI/models/loras"
+LORA_DIR = "/content/drive/MyDrive/Krea2_Colab/ComfyUI/models/loras"
+os.makedirs(LORA_DIR, exist_ok=True)
 
-if not os.path.exists("/content/ComfyUI/main.py"):
-    raise RuntimeError("❌ 请先按顺序运行代码 1 和代码 2 装好 ComfyUI！")
+ITEMS = [
+    ("Krea_2_in_real_krea2.safetensors", "url", "https://www.modelscope.cn/models/hdsmlz/Krea_2_in_real_krea2/resolve/master/Krea_2_in_real_krea2_3320272_epoch_20.safetensors"),
+    ("NIJISIS_krea2_V_2.safetensors", "hf", ("lucaszhouch/comfy-cloud-krea2-repro-20261011", "NIJISIS_krea2_V_2.safetensors")),
+    ("kieed_style_krea2_v2.safetensors", "hf", ("Avoiex/kieed_style_krea2_v2", "kieed_style_krea2_v2.safetensors")),
+    ("kazutake-hazano_k2_v1.safetensors", "hf", ("k2loras/krea2-lora-archive", "2026-07-19/Krea-2/2210902_Style---Kazutake-Hazano--Newbie---Anima---Krea2/3145974/kazutake-hazano_k2_v1.safetensors")),
+    ("krea2-masterpieces-v51.safetensors", "hf", ("lucaszhouch/comfy-cloud-krea2-repro-20261011", "krea2-masterpieces-v51.safetensors")),
+    ("krea2_auroraNostalgia_AURORAL_1.0.safetensors", "url", "https://civitai.com/api/download/models/3405205?fileId=3331328"),
+]
 
-os.makedirs(LORA_DRIVE, exist_ok=True)
-if os.path.islink(LORA_LOCAL):
-    if os.readlink(LORA_LOCAL) != LORA_DRIVE:
-        os.unlink(LORA_LOCAL)
-elif os.path.exists(LORA_LOCAL):
-    shutil.rmtree(LORA_LOCAL)
-if not os.path.exists(LORA_LOCAL):
-    os.symlink(LORA_DRIVE, LORA_LOCAL)
-
-def is_valid_safetensors(path, min_mb=50):
-    if not os.path.isfile(path) or os.path.getsize(path) < min_mb * 1024 * 1024:
-        return False
-    with open(path, "rb") as f:
-        head = f.read(16).lstrip()
-    return not (head.startswith(b"<") or head.startswith(b"{"))
-
-def dl_hf(repo_id, filename, dst, min_mb=100):
-    if is_valid_safetensors(dst, min_mb):
-        print(f"⏭️ 已存在，跳过: {os.path.basename(dst)}")
-        return
-    tmp = "/tmp/hf_lora"
-    shutil.rmtree(tmp, ignore_errors=True)
-    print(f"⬇️ 正在从 Hugging Face 下载 {os.path.basename(dst)} ...")
-    p = hf_hub_download(repo_id=repo_id, filename=filename, local_dir=tmp)
-    shutil.move(p, dst)
-    shutil.rmtree(tmp, ignore_errors=True)
-
-def dl_url(url, dst, min_mb=100):
-    if is_valid_safetensors(dst, min_mb):
-        print(f"⏭️ 已存在，跳过: {os.path.basename(dst)}")
-        return
-    tmp = dst + ".downloading"
-    print(f"⬇️ 正在直连下载 {os.path.basename(dst)} ...")
-    subprocess.run(["curl", "-fL", "--retry", "3", "-A", "Mozilla/5.0", "-o", tmp, url], check=True)
-    if not is_valid_safetensors(tmp, min_mb):
-        os.remove(tmp)
-        raise RuntimeError(f"下载文件异常，请稍后重试: {os.path.basename(dst)}")
-    shutil.move(tmp, dst)
-
-SOURCES = {
-    "Krea_2_in_real_krea2.safetensors": ("url", "https://www.modelscope.cn/models/hdsmlz/Krea_2_in_real_krea2/resolve/master/Krea_2_in_real_krea2_3320272_epoch_20.safetensors", 150),
-    "NIJISIS_krea2_V_2.safetensors": ("hf", ("lucaszhouch/comfy-cloud-krea2-repro-20261011", "NIJISIS_krea2_V_2.safetensors"), 300),
-    "kieed_style_krea2_v2.safetensors": ("hf", ("Avoiex/kieed_style_krea2_v2", "kieed_style_krea2_v2.safetensors"), 150),
-    "kazutake-hazano_k2_v1.safetensors": ("hf", ("k2loras/krea2-lora-archive", "2026-07-19/Krea-2/2210902_Style---Kazutake-Hazano--Newbie---Anima---Krea2/3145974/kazutake-hazano_k2_v1.safetensors"), 150),
-    "krea2-masterpieces-v51.safetensors": ("hf", ("lucaszhouch/comfy-cloud-krea2-repro-20261011", "krea2-masterpieces-v51.safetensors"), 150),
-    "krea2_auroraNostalgia(极光旧梦)-AURORAL-1.0_rank64_svd.safetensors": ("url", "https://civitai.com/api/download/models/3405205?fileId=3331328", 300),
-}
-
-for fname, enabled in SELECT_LORAS.items():
-    if not enabled:
-        print(f"⏩ 已跳过（未勾选）: {fname}")
-        continue
-    kind, src, min_mb = SOURCES[fname]
-    dst = os.path.join(LORA_LOCAL, fname)
+for fname, kind, src in ITEMS:
+    dst = os.path.join(LORA_DIR, fname)
+    if os.path.isfile(dst) and os.path.getsize(dst) > 50 * 1024 * 1024:
+        print("⏭️ 已存在，跳过:", fname); continue
     try:
         if kind == "hf":
-            dl_hf(src[0], src[1], dst, min_mb)
+            p = hf_hub_download(src[0], src[1], local_dir="/tmp/hf_lora")
+            shutil.move(p, dst); shutil.rmtree("/tmp/hf_lora", ignore_errors=True)
         else:
-            dl_url(src, dst, min_mb)
+            subprocess.run(["curl", "-fL", "--retry", "3", "-A", "Mozilla/5.0", "-o", dst, src], check=True)
+        print("✅ 下载完成:", fname)
     except Exception as e:
-        print(f"⚠️ {fname} 下载失败: {e}")
+        print("⚠️ 跳过失败项:", fname, e)
 
 shutil.rmtree(os.path.expanduser("~/.cache/huggingface/hub"), ignore_errors=True)
-print("\n✅ 所选 LoRA 处理完成！全部保存在 Google Drive -> Krea2_Colab/models/loras/")
+print("🎉 全部 LoRA 已存入云盘:", LORA_DIR)
 ```
 
