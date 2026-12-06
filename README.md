@@ -6,9 +6,9 @@
 
 ### 用这套流程画出来的实际效果（全部由 Krea-2 生成）
 
-| 成图示例 1 | 成图示例 2 | 成图示例 3 |
+| 暖阳胶片暗房 | 彩光午后女孩 | 雨夜电车少女 |
 | :---: | :---: | :---: |
-| ![示例1](assets/showcase/showcase_01.jpg) | ![示例2](assets/showcase/showcase_02.jpg) | ![示例3](assets/showcase/showcase_03.jpg) |
+| ![暖阳胶片暗房](assets/showcase/showcase_01.jpg) | ![彩光午后女孩](assets/showcase/showcase_02.jpg) | ![雨夜电车少女](assets/showcase/showcase_03.jpg) |
 
 ---
 
@@ -212,6 +212,8 @@ print("\n✅ 代码 3 完成：Krea-2 官方三件套已就绪！请继续运行
 1. 看到输出里出现 **`To see the GUI go to: http://127.0.0.1:8188`**；
 2. 往上看几行，你会看到一串蓝色的 **`https://xxxxxx.trycloudflare.com`** 链接；
 3. **直接点击这个 `trycloudflare.com` 蓝色链接**，就会自动打开画画网页啦！
+
+![第6步补充：只点蓝色 trycloudflare 链接](assets/guide/step6b_trycloudflare.jpg)
 
 > ⚠️ **关键防坑提醒**：  
 > 代码 4 跑起来之后**不要手动停止第 4 格**（让它一直转圈挂在后台提供网页服务，关了网页就断了！）。另外如果以后你在别处看到 `.colab.dev` 之类的地址千万别点，**只点 `trycloudflare.com` 这个链接**，不然左侧工作流会加载不出来。
