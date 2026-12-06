@@ -323,3 +323,123 @@ print(f"⚙️ 检测到 GPU 显存: {vram_gb:.1f} GB，正在启动 ComfyUI...\
 | 进了 ComfyUI 左侧工作流是空的 / 报错 | 点成了别的地址，或者代码 2 没跑完 | 回到 Colab 看代码 4 输出，**只点 `https://xxxx.trycloudflare.com` 这个链接**；或者把本仓库 `workflows/krea2_turbo_basic.json` 下载到电脑直接拖进 ComfyUI 网页空白处。 |
 | 画出来的图颜色怪、糊成一团 | 步数或 CFG 被调高了 | 点一下画布上第 7 格 `KSampler`，确认 `steps` 是 **`8`**、`cfg` 是 **`1.0`**、`sampler_name` 是 **`euler`**。 |
 | 怎么调节图片横屏 / 竖屏大小？ | 想改分辨率 | 点画布第 6 格 `EmptyLatentImage`，横屏一般 `1280×720`，竖屏可以改 `720×1280` 或 `1024×1024`。 |
+
+---
+
+## 六、进阶扩展（按需自取）：白垩光项目 & Krea-2 常用 LoRA 下载代码
+
+> **纯新手可以跳过这一节**！上面的 4 段代码已经足够画出非常清晰的图片了。  
+> 如果你想尝试**不同画风**（写实质感、二次元插画、光影增强），或者想体验更进阶的「**白垩光**」工作流，可以按需要挑选下面对应的项目和下载代码：
+
+### 1. 白垩光项目 GitHub 地址（进阶工作流与插件）
+- **白垩光（Comfyui-K2-Editorial）原项目地址**：[https://github.com/lingdongbudong/Comfyui-K2-Editorial](https://github.com/lingdongbudong/Comfyui-K2-Editorial)
+- **常见搭配开源插件与高清放大模型（按白垩光项目需要选装）**：
+  - `XB_ToolBox` 工具节点：[https://github.com/wjluoxiao/XB_ToolBox](https://github.com/wjluoxiao/XB_ToolBox)
+  - `ComfyUI_UltimateSDUpscale` 高清放大节点：[https://github.com/ssitu/ComfyUI_UltimateSDUpscale](https://github.com/ssitu/ComfyUI_UltimateSDUpscale)
+  - `4x-UltraSharp` 放大模型（Hugging Face）：`Kim2091/UltraSharp`（`4x-UltraSharp.pth`）
+
+### 2. Krea-2 常用风格 LoRA 一键下载代码（按需开关，永久存进云盘）
+
+| LoRA 文件名 | 风格说明 | 来源 |
+| :--- | :--- | :--- |
+| `Krea_2_in_real_krea2.safetensors` | 写实质感增强 | ModelScope |
+| `NIJISIS_krea2_V_2.safetensors` | Niji 二次元插画风 | Hugging Face |
+| `kieed_style_krea2_v2.safetensors` | Kieed 清新插画风 | Hugging Face |
+| `kazutake-hazano_k2_v1.safetensors` | 日系厚涂画风 | Hugging Face |
+| `krea2-masterpieces-v51.safetensors` | 画面精致度强化 | Hugging Face |
+| `krea2_auroraNostalgia(极光旧梦)-AURORAL-1.0_rank64_svd.safetensors` | 极光旧梦光影质感 | Civitai |
+
+**怎么用？**
+1. 在 Colab 里**跑完代码 2（或代码 3）之后、点代码 4 启动网页之前**，点 **`+ Code`** 多加一格，把下面代码复制进去；
+2. 不想下载某个 LoRA 的话，只要把第一段 `SELECT_LORAS` 里对应那一行的 **`True` 改成 `False`** 就行，省时间又省云盘空间；
+3. 点 **`▶`** 跑完之后再运行代码 4 打开网页；在 ComfyUI 画布空白处双击搜索 **`LoraLoader`** 节点，就能把下载好的 LoRA 接进底模和采样器之间使用了。  
+   *(如果已经先点开了代码 4，想加 LoRA 时先点代码 4 左上角 **`■`** 暂停，跑完下面这格再重新运行一次代码 4 即可。)*
+
+```python
+# === 可选扩展：按需下载 Krea-2 常用风格 LoRA（永久存到 Google 云盘）===
+# 💡 把不需要的 LoRA 改成 False，只会下载你保留为 True 的项目！
+SELECT_LORAS = {
+    "Krea_2_in_real_krea2.safetensors": True,                                  # 写实质感增强 (ModelScope)
+    "NIJISIS_krea2_V_2.safetensors": True,                                     # Niji 二次元插画风 (HF)
+    "kieed_style_krea2_v2.safetensors": True,                                  # Kieed 清新插画风 (HF)
+    "kazutake-hazano_k2_v1.safetensors": True,                                 # 日系厚涂画风 (HF)
+    "krea2-masterpieces-v51.safetensors": True,                                # 画面精致度强化 (HF)
+    "krea2_auroraNostalgia(极光旧梦)-AURORAL-1.0_rank64_svd.safetensors": True, # 极光旧梦光影质感 (Civitai)
+}
+
+import os, shutil, subprocess
+from huggingface_hub import hf_hub_download
+
+PERSIST_DIR = "/content/drive/MyDrive/Krea2_Colab"
+LORA_DRIVE = os.path.join(PERSIST_DIR, "models/loras")
+LORA_LOCAL = "/content/ComfyUI/models/loras"
+
+if not os.path.exists("/content/ComfyUI/main.py"):
+    raise RuntimeError("❌ 请先按顺序运行代码 1 和代码 2 装好 ComfyUI！")
+
+os.makedirs(LORA_DRIVE, exist_ok=True)
+if os.path.islink(LORA_LOCAL):
+    if os.readlink(LORA_LOCAL) != LORA_DRIVE:
+        os.unlink(LORA_LOCAL)
+elif os.path.exists(LORA_LOCAL):
+    shutil.rmtree(LORA_LOCAL)
+if not os.path.exists(LORA_LOCAL):
+    os.symlink(LORA_DRIVE, LORA_LOCAL)
+
+def is_valid_safetensors(path, min_mb=50):
+    if not os.path.isfile(path) or os.path.getsize(path) < min_mb * 1024 * 1024:
+        return False
+    with open(path, "rb") as f:
+        head = f.read(16).lstrip()
+    return not (head.startswith(b"<") or head.startswith(b"{"))
+
+def dl_hf(repo_id, filename, dst, min_mb=100):
+    if is_valid_safetensors(dst, min_mb):
+        print(f"⏭️ 已存在，跳过: {os.path.basename(dst)}")
+        return
+    tmp = "/tmp/hf_lora"
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f"⬇️ 正在从 Hugging Face 下载 {os.path.basename(dst)} ...")
+    p = hf_hub_download(repo_id=repo_id, filename=filename, local_dir=tmp)
+    shutil.move(p, dst)
+    shutil.rmtree(tmp, ignore_errors=True)
+
+def dl_url(url, dst, min_mb=100):
+    if is_valid_safetensors(dst, min_mb):
+        print(f"⏭️ 已存在，跳过: {os.path.basename(dst)}")
+        return
+    tmp = dst + ".downloading"
+    print(f"⬇️ 正在直连下载 {os.path.basename(dst)} ...")
+    subprocess.run(["curl", "-fL", "--retry", "3", "-A", "Mozilla/5.0", "-o", tmp, url], check=True)
+    if not is_valid_safetensors(tmp, min_mb):
+        os.remove(tmp)
+        raise RuntimeError(f"下载文件异常，请稍后重试: {os.path.basename(dst)}")
+    shutil.move(tmp, dst)
+
+SOURCES = {
+    "Krea_2_in_real_krea2.safetensors": ("url", "https://www.modelscope.cn/models/hdsmlz/Krea_2_in_real_krea2/resolve/master/Krea_2_in_real_krea2_3320272_epoch_20.safetensors", 150),
+    "NIJISIS_krea2_V_2.safetensors": ("hf", ("lucaszhouch/comfy-cloud-krea2-repro-20261011", "NIJISIS_krea2_V_2.safetensors"), 300),
+    "kieed_style_krea2_v2.safetensors": ("hf", ("Avoiex/kieed_style_krea2_v2", "kieed_style_krea2_v2.safetensors"), 150),
+    "kazutake-hazano_k2_v1.safetensors": ("hf", ("k2loras/krea2-lora-archive", "2026-07-19/Krea-2/2210902_Style---Kazutake-Hazano--Newbie---Anima---Krea2/3145974/kazutake-hazano_k2_v1.safetensors"), 150),
+    "krea2-masterpieces-v51.safetensors": ("hf", ("lucaszhouch/comfy-cloud-krea2-repro-20261011", "krea2-masterpieces-v51.safetensors"), 150),
+    "krea2_auroraNostalgia(极光旧梦)-AURORAL-1.0_rank64_svd.safetensors": ("url", "https://civitai.com/api/download/models/3405205?fileId=3331328", 300),
+}
+
+for fname, enabled in SELECT_LORAS.items():
+    if not enabled:
+        print(f"⏩ 已跳过（未勾选）: {fname}")
+        continue
+    kind, src, min_mb = SOURCES[fname]
+    dst = os.path.join(LORA_LOCAL, fname)
+    try:
+        if kind == "hf":
+            dl_hf(src[0], src[1], dst, min_mb)
+        else:
+            dl_url(src, dst, min_mb)
+    except Exception as e:
+        print(f"⚠️ {fname} 下载失败: {e}")
+
+shutil.rmtree(os.path.expanduser("~/.cache/huggingface/hub"), ignore_errors=True)
+print("\n✅ 所选 LoRA 处理完成！全部保存在 Google Drive -> Krea2_Colab/models/loras/")
+```
+
